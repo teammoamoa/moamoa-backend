@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: moamoa
+  profiles:
+    active: local
+
+  jackson:
+    time-zone: Asia/Seoul
+
+server:
+  servlet:
+    context-path: /api/v2
