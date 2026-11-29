@@ -1,0 +1,42 @@
+name: Claude Code
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  claude:
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            이 PR을 리뷰해줘. CLAUDE.md와 docs/rules/의 프로젝트 규칙을 기준으로 검토해줘.
+
+            특히 다음을 중점적으로 봐줘:
+            - 프로젝트 규칙 위반 (CLAUDE.md, docs/rules/ 참고)
+            - 보안 취약점 (인증/인가 누락, 민감 정보 노출)
+            - 설계상 놓치기 쉬운 문제 (레이어 간 의존성 역전, 순환 참조 등)
+
+            코멘트 형식:
+            - 한국어로 작성
+            - 문제 없는 부분은 언급하지 마
+            - 각 코멘트 앞에 Pn 태그를 붙여줘:
+              - P1: 반드시 수정 (버그, 보안 취약점, 규칙 위반)
+              - P2: 적극 권장 (잠재적 문제, 설계 개선)
+              - P3: 제안 (더 나은 방법이 있을 때)
+            - 지적 사항만 간결하게, 칭찬이나 요약은 불필요
