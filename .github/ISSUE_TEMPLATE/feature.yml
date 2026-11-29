@@ -1,0 +1,32 @@
+name: "기능 요청"
+description: "새로운 기능을 제안합니다"
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: background
+    attributes:
+      label: "배경 및 목적"
+      description: "왜 이 기능이 필요한가요?"
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: "작업 내용"
+      value: |
+        - [ ] 작업 항목 1
+        - [ ] 작업 항목 2
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: "완료 조건"
+      description: "어떤 상태가 되면 이 이슈를 닫을 수 있나요?"
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: "참고 자료"
+      description: "관련 문서, 디자인, 명세 등"
