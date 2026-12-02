@@ -44,6 +44,7 @@ out/
 *.tfstate
 *.tfstate.*
 secrets.tfvars
+terraform.tfvars
 
 ### Environment ###
 .env
