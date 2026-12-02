@@ -96,6 +96,20 @@
 | Bash 후 | suggest-commands.sh | 작업 맥락에 따라 커맨드 제안 (next-step.sh 연동) |
 | 턴 종료 시 | check-docs-on-stop.sh | Java 소스 변경 시 문서 미수정 검사 |
 
+> **헬퍼 스크립트** (훅이 아닌 내부 유틸리티):
+> - `next-step.sh` - 워크플로우 단계 판단 (session-start.sh, suggest-commands.sh에서 호출)
+> - `test-hooks.sh` - 훅 회귀 테스트 (`bash .claude/hooks/test-hooks.sh`로 실행)
+
+> **주의**: `inject-domain-context.sh` 내부에 decision 번호(0002~0007)가 하드코딩되어 있다.
+> 새 decision 추가/삭제 시 해당 훅도 함께 갱신해야 한다.
+
+### 에이전트
+
+| 에이전트 | 호출 커맨드 | 역할 |
+|----------|-------------|------|
+| `code-reviewer` | `/review` | 프로젝트 규칙 기준 코드 리뷰 (읽기 전용) |
+| `doc-sync` | `/pr`, `/sync` | 코드-문서 불일치 탐지 (읽기 전용) |
+
 ### 문서 구조
 
 ```

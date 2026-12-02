@@ -1,6 +1,6 @@
 #!/bin/bash
 # [SessionStart] 세션 시작 시 현재 작업 컨텍스트를 자동 주입
-# matcher: SessionStart, compact
+# matcher: startup|resume|compact (settings.json 기준)
 #
 # stdout으로 출력한 내용이 Claude의 컨텍스트로 들어감
 # 느린 작업(gh)은 여기서만 실행하고, 결과를 캐시해서 다른 훅이 재사용

@@ -1,6 +1,6 @@
 #!/bin/bash
-# [UserPromptSubmit] 사용자 입력에 도메인 키워드가 있으면 관련 문서 경로를 주입
-# matcher: UserPromptSubmit
+# [UserPromptSubmit] 모든 사용자 입력에 실행, 도메인 키워드 감지 시 관련 문서 경로 주입
+# 이벤트: UserPromptSubmit (matcher 없음 - 모든 입력 대상)
 #
 # stdout으로 출력한 내용이 Claude 컨텍스트에 추가됨
 # 타임아웃이 짧으니 외부 호출(gh) 없이 로컬 파일만 확인
