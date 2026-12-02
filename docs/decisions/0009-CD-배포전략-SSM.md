@@ -14,9 +14,10 @@ EC2에 Public IP가 없고 SSH 접근이 불가하므로, AWS 내부 채널을 �
 
 **S3 + SSM Send-Command**를 사용하여 배포한다.
 
+- CI 워크플로우 성공 시에만 CD 실행 (workflow_run + conclusion == 'success')
 - GitHub Actions에서 JAR을 S3에 업로드
 - SSM Send-Command로 EC2에서 S3 다운로드 + systemctl restart 실행
-- 배포 결과는 SSM GetCommandInvocation으로 확인
+- 배포 결과는 SSM GetCommandInvocation으로 확인하고, 실패 시 워크플로우를 중단한다
 
 ## 대안
 
