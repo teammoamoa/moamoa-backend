@@ -118,3 +118,13 @@ variable "app_port" {
   type        = number
   default     = 8080
 }
+
+# ──────────────────────────────────────
+# CI/CD
+# ──────────────────────────────────────
+
+variable "github_repo" {
+  description = "GitHub repository (owner/repo)"
+  type        = string
+  default     = "teammoamoa/moamoa-backend"
+}

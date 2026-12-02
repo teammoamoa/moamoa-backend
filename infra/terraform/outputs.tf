@@ -27,3 +27,13 @@ output "vpc_id" {
   description = "VPC ID"
   value       = aws_vpc.main.id
 }
+
+output "deploy_s3_bucket" {
+  description = "S3 bucket for deployment artifacts"
+  value       = aws_s3_bucket.deploy.id
+}
+
+output "github_deploy_role_arn" {
+  description = "IAM Role ARN for GitHub Actions OIDC"
+  value       = aws_iam_role.github_deploy.arn
+}
