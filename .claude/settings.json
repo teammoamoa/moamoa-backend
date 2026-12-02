@@ -30,17 +30,40 @@
       "Bash(git push --force *)",
       "Bash(git push -f *)",
       "Bash(git push origin main)",
-      "Bash(git reset --hard *)"
+      "Bash(git reset --hard *)",
+      "Read(.env*)",
+      "Edit(.env*)"
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/inject-domain-context.sh\""
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/guard-env.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-env.sh\""
           }
         ]
       },
@@ -49,7 +72,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/guard-push.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-secret.sh\""
           }
         ]
       }
@@ -60,26 +83,30 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/check-entity.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-entity.sh\""
           },
           {
             "type": "command",
-            "command": "bash .claude/hooks/check-package-structure.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-package-structure.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/suggest-commands.sh\""
           }
         ]
       }
     ],
-    "PreCommit": [
+    "Stop": [
       {
-        "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/guard-secret.sh"
-          },
-          {
-            "type": "command",
-            "command": "bash .claude/hooks/remind-docs.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-docs-on-stop.sh\""
           }
         ]
       }

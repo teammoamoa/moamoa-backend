@@ -1,0 +1,51 @@
+#!/bin/bash
+# git commit-msg 훅: 문서 동행 검사 (docs gate)
+# 설정: git config core.hooksPath .githooks
+#
+# commit-msg 훅은 $1로 이번 커밋 메시지 파일 경로를 받는다.
+
+COMMIT_MSG_FILE="$1"
+
+# merge 커밋이면 통과
+[ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] && exit 0
+
+# 커밋 메시지에 [skip-docs]가 있으면 통과
+if grep -qF '[skip-docs]' "$COMMIT_MSG_FILE"; then
+  exit 0
+fi
+
+STAGED=$(git diff --cached --name-only)
+
+# Java 소스 변경이 없으면 통과
+echo "$STAGED" | grep -qE '^src/main/.*\.java$' || exit 0
+
+# 도메인 디렉토리명 -> 문서 파일명 매핑
+domain_to_doc() {
+  case "$1" in
+    groupaccount) echo "group-account" ;;
+    *) echo "$1" ;;
+  esac
+}
+
+# 변경된 도메인 추출
+changed_domains=$(echo "$STAGED" | sed -n 's|^src/main/.*/domain/\([^/]*\)/.*\.java$|\1|p' | sort -u)
+missing_docs=""
+
+for domain in $changed_domains; do
+  doc_name=$(domain_to_doc "$domain")
+  doc_path="docs/spec/domain/${doc_name}.md"
+  if [ -f "$doc_path" ]; then
+    # 문서가 존재하는데 스테이징에 없으면 경고 대상
+    if ! echo "$STAGED" | grep -qF "$doc_path"; then
+      missing_docs="${missing_docs}  - ${doc_path}\n"
+    fi
+  fi
+done
+
+if [ -n "$missing_docs" ]; then
+  echo "" >&2
+  echo "[docs gate] Java 소스가 변경됐지만 관련 문서가 스테이징되지 않았습니다:" >&2
+  echo -e "$missing_docs" >&2
+  echo "문서를 업데이트하고 함께 커밋하거나, 커밋 메시지에 [skip-docs]를 포함하세요." >&2
+  exit 1
+fi

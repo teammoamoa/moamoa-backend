@@ -1,0 +1,18 @@
+#!/bin/bash
+# git pre-commit 훅: 민감 파일 커밋 차단 + 문서 동행 검사
+# 설정: git config core.hooksPath .githooks
+
+# ===========================================
+# 1. 민감 파일 커밋 차단
+# ===========================================
+# .env, .env.local 등은 차단하되 .env.example, .env.sample, .env.template은 허용
+SENSITIVE=$(git diff --cached --name-only | grep -E '\.env|\.pem$|\.key$|\.p12$|credentials\.json$' | grep -vE '\.(example|sample|template)$' || true)
+
+if [ -n "$SENSITIVE" ]; then
+  echo "민감 파일이 스테이징되어 있습니다:" >&2
+  echo "$SENSITIVE" | sed 's/^/  - /' >&2
+  echo "" >&2
+  echo ".env, 인증서, 키 파일은 커밋할 수 없습니다." >&2
+  echo ".env.example은 허용됩니다. 의도된 커밋이면 --no-verify로 우회하세요." >&2
+  exit 1
+fi
