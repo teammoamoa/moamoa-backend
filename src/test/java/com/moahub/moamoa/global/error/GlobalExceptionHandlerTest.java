@@ -38,7 +38,7 @@ class GlobalExceptionHandlerTest {
 
         @GetMapping("/test/business-exception")
         public void throwBusinessException() {
-            throw new BusinessException(TripErrorCode.TRIP_NOT_FOUND);
+            throw BusinessException.of(TripErrorCode.TRIP_NOT_FOUND);
         }
 
         @GetMapping("/test/internal-error")
@@ -65,7 +65,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("TRIP_NOT_FOUND"))
                 .andExpect(jsonPath("$.message").value("여행을 찾을 수 없습니다."))
-                .andExpect(jsonPath("$.status").value(404));
+                .andExpect(jsonPath("$.httpStatus").value(404));
     }
 
     @Test
@@ -86,6 +86,6 @@ class GlobalExceptionHandlerTest {
         mockMvc.perform(get("/test/internal-error"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.code").value("COMMON_INTERNAL_ERROR"))
-                .andExpect(jsonPath("$.status").value(500));
+                .andExpect(jsonPath("$.httpStatus").value(500));
     }
 }
