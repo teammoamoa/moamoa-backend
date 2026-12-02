@@ -4,8 +4,10 @@ set -euo pipefail
 # Install Java 17 (Amazon Corretto)
 dnf install -y java-17-amazon-corretto-headless
 
-# Create application directory
+# Create application user and directory
+useradd -r -s /sbin/nologin moamoa
 mkdir -p /opt/moamoa
+chown moamoa:moamoa /opt/moamoa
 
 # Create systemd service
 cat > /etc/systemd/system/moamoa.service <<'SERVICE'
@@ -15,7 +17,8 @@ After=network.target
 
 [Service]
 Type=simple
-User=root
+User=moamoa
+Group=moamoa
 WorkingDirectory=/opt/moamoa
 ExecStart=/usr/bin/java -jar /opt/moamoa/moamoa.jar
 Restart=on-failure
