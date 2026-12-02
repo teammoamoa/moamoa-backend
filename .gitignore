@@ -39,5 +39,11 @@ out/
 ### Claude Code ###
 .claude/projects/
 
+### Terraform ###
+.terraform/
+*.tfstate
+*.tfstate.*
+secrets.tfvars
+
 ### Environment ###
 .env

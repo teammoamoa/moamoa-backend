@@ -1,0 +1,37 @@
+#!/bin/bash
+set -euo pipefail
+
+# Install Java 17 (Amazon Corretto)
+dnf install -y java-17-amazon-corretto-headless
+
+# Create application directory
+mkdir -p /opt/moamoa
+
+# Create systemd service
+cat > /etc/systemd/system/moamoa.service <<'SERVICE'
+[Unit]
+Description=Moamoa Spring Boot Application
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/moamoa
+ExecStart=/usr/bin/java -jar /opt/moamoa/moamoa.jar
+Restart=on-failure
+RestartSec=10
+
+Environment=SPRING_PROFILES_ACTIVE=prod
+Environment=MYSQL_HOST=${mysql_host}
+Environment=MYSQL_PORT=${mysql_port}
+Environment=MYSQL_DB=${mysql_db}
+Environment=MYSQL_USERNAME=${mysql_username}
+Environment=MYSQL_PASSWORD=${mysql_password}
+Environment=SERVER_PORT=${app_port}
+
+[Install]
+WantedBy=multi-user.target
+SERVICE
+
+systemctl daemon-reload
+systemctl enable moamoa
