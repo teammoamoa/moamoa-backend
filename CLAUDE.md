@@ -59,27 +59,72 @@
 #### 메인 흐름
 
 ```
-/spec → /issue → /branch → /scaffold → /test → /review → /commit → /pr
+[세션 시작: 훅이 단계, 이슈, 할 일 자동 주입]
+        |
+        v
+     /spec ─────────────┐   새 기능의 AC, 규칙 정의 (버그, 리팩토링이면 생략)
+        |               |
+        v               ├──> /decide   선택지가 확정될 때마다 (전 구간 수시)
+     /issue             |
+        |               |   spec 승인 후 작업 범위 확정 (체크리스트 = 계획)
+        v               |
+     /branch {번호}     |   이슈 생성 직후
+        |               |
+        v               |
+     /scaffold          |   새 도메인, 새 API일 때만 (기존 코드 수정이면 생략)
+        |               |
+        v               |
+     구현               |   [훅] 경로 rules 로드, Entity/패키지 검사, Stop 시 문서 점검
+        |               |
+        v               |
+     /test              |   Service, Entity 구현 후
+        |               |
+        v               |
+     /review ───────────┼──> /rules    같은 지적이 반복되면 규칙으로 승격
+        |               |
+        v               |
+     /commit            |   [훅] spec 문서 없으면 차단 ([skip-docs]로 예외)
+        |               |
+        └──> 구현으로 ──┘   체크리스트가 남았으면 반복
+        |
+        v
+     /pr                    체크리스트 완료 시 (내부에서 문서 동기화 점검 포함)
+        |
+        v
+     /journal               PR 직후 한 번 (같은 이슈면 기존 파일에 추가)
+        |
+        v
+     다음 이슈 -> /spec 또는 /issue
+
+/sync   main 머지 후, 오랜만에 열었을 때, 문서가 오래된 것 같을 때 (PR 직전엔 불필요)
 ```
+
+#### 단축 흐름
+
+- **버그 수정**: `/issue` -> `/branch` -> 수정 -> `/test` -> `/commit` -> `/pr` -> `/journal`
+- **작은 수정**: `/branch` -> 수정 -> `/commit` -> `/pr`
+- **문서/하네스 작업**: `/issue` -> `/branch` -> 작업 -> `/commit` -> `/pr` -> `/journal`
+
+#### 커맨드 목록
 
 | 커맨드 | 기능 |
 |--------|------|
-| `/spec` | 기능 명세서 작성 → `docs/spec/` |
+| `/spec` | 기능 명세서 작성 -> `docs/spec/` |
 | `/issue` | GitHub 이슈 생성 (이슈 템플릿 기준) |
 | `/branch` | 이슈 번호 기반 작업 브랜치 생성 |
 | `/scaffold` | spec 기반 코드 스캐폴딩 (Entity/DTO/Service/Controller) |
 | `/test` | spec의 AC/규칙 기반 테스트 코드 생성 |
-| `/commit` | 변경사항 분석 → 커밋 메시지 작성 → 확인 후 커밋 |
-| `/review` | 코드 리뷰 수행 → `docs/review/`에 리포트 저장 |
+| `/commit` | 변경사항 분석 -> 커밋 메시지 작성 -> 확인 후 커밋 |
+| `/review` | 코드 리뷰 수행 -> `docs/review/`에 리포트 저장 |
 | `/pr` | PR 생성 (PR 템플릿 기준) + 이슈 체크리스트 자동 체크 |
 
 #### 보조 (언제든 호출 가능)
 
 | 커맨드 | 기능 |
 |--------|------|
-| `/decide` | 결정 기록 → `docs/decisions/` |
-| `/journal` | AI 대화 기록 → `docs/journal/` |
-| `/rules` | 규칙 정리/갱신 → `docs/rules/` |
+| `/decide` | 결정 기록 -> `docs/decisions/` |
+| `/journal` | AI 대화 기록 -> `docs/journal/` |
+| `/rules` | 규칙 정리/갱신 -> `docs/rules/` |
 | `/sync` | 코드-문서 동기화 점검 리포트 |
 
 ### Hooks (자동 품질 게이트 + 문서 동기화 + 커맨드 제안)
