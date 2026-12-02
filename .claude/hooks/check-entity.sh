@@ -1,31 +1,34 @@
 #!/bin/bash
 # [PostToolUse] Entity 컨벤션 검증
 # matcher: Edit|Write
+# 입력: stdin JSON { "tool_name", "tool_input": { "file_path": "..." } }
 
-file="$CLAUDE_FILE_PATH"
-if [ -z "$file" ] || ! echo "$file" | grep -qE '\.java$'; then
-  exit 0
-fi
+command -v jq >/dev/null || { echo "jq가 필요합니다" >&2; exit 2; }
+
+input=$(cat)
+file=$(echo "$input" | jq -r '.tool_input.file_path // empty')
+
+# Java 파일이 아니면 통과
+[[ "$file" == *.java ]] || exit 0
 
 # @Entity 파일이 아니면 통과
-if ! grep -q '@Entity' "$file" 2>/dev/null; then
-  exit 0
-fi
+grep -q '@Entity' "$file" 2>/dev/null || exit 0
 
-# @Setter 사용 금지
+# @Setter 사용 금지 (차단)
 if grep -q '@Setter' "$file" 2>/dev/null; then
-  echo '⚠️ [하네스 경고] Entity에 @Setter가 감지되었습니다.'
-  echo '  → 의미 있는 비즈니스 메서드로 상태를 변경하세요.'
-  exit 1
+  echo "Entity에 @Setter 금지: $file" >&2
+  echo '의미 있는 비즈니스 메서드로 상태를 변경하세요.' >&2
+  exit 2
 fi
 
-# @NoArgsConstructor 필수
+# @NoArgsConstructor(access = AccessLevel.PROTECTED) 필수 (차단)
 if ! grep -q 'NoArgsConstructor' "$file" 2>/dev/null; then
-  echo '⚠️ [하네스 경고] Entity에 @NoArgsConstructor(access = AccessLevel.PROTECTED)가 누락되었습니다.'
-  exit 1
+  echo "Entity에 @NoArgsConstructor(access = AccessLevel.PROTECTED) 누락: $file" >&2
+  exit 2
 fi
 
-# BaseEntity 상속 확인
+# BaseEntity 상속 확인 (알림만, 차단하지 않음)
 if ! grep -q 'extends BaseEntity' "$file" 2>/dev/null; then
-  echo '💡 [하네스 알림] Entity가 BaseEntity를 상속하지 않습니다. createdAt/updatedAt 자동 관리가 필요하면 상속하세요.'
+  echo "[알림] Entity가 BaseEntity를 상속하지 않습니다. createdAt/updatedAt 자동 관리가 필요하면 상속하세요: $file" >&2
+  exit 0
 fi
