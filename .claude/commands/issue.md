@@ -94,6 +94,7 @@ type: feat, fix, refactor, test, docs, chore, style
 ## 이후 흐름
 
 - 이슈가 생성되면 `/branch {이슈번호}`로 작업 브랜치를 만들 수 있다
+- 이슈 작성 내용을 `docs/plan/`에 정리한다
 
 ## 중요
 
