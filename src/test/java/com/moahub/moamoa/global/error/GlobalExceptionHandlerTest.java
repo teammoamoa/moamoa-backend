@@ -38,7 +38,7 @@ class GlobalExceptionHandlerTest {
 
         @GetMapping("/test/business-exception")
         public void throwBusinessException() {
-            throw new BusinessException(TripErrorCode.TRIP_NOT_FOUND);
+            throw BusinessException.of(TripErrorCode.TRIP_NOT_FOUND);
         }
 
         @GetMapping("/test/internal-error")
