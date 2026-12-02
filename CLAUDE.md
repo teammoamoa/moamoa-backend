@@ -50,35 +50,60 @@
 - 작업 전 이 문서와 `docs/decisions/`의 기존 결정 사항을 확인한다
 - 결정이 필요하면 선택지를 제시하고 결정을 요청한다
 - 결정이 내려지면 `docs/decisions/`에 기록한다 (`/decide`)
-- 세션이 끝나면 `docs/journal/`에 대화 기록을 남긴다 (`/journal`)
+- PR을 생성한 직후 `docs/journal/`에 대화 기록을 남긴다 (`/journal`)
 
 ## 하네스 구성요소
 
 ### 슬래시 커맨드
 
+#### 메인 흐름
+
+```
+/spec → /issue → /branch → /scaffold → /test → /review → /commit → /pr
+```
+
 | 커맨드 | 기능 |
 |--------|------|
+| `/spec` | 기능 명세서 작성 → `docs/spec/` |
+| `/issue` | GitHub 이슈 생성 (이슈 템플릿 기준) |
+| `/branch` | 이슈 번호 기반 작업 브랜치 생성 |
+| `/scaffold` | spec 기반 코드 스캐폴딩 (Entity/DTO/Service/Controller) |
+| `/test` | spec의 AC/규칙 기반 테스트 코드 생성 |
 | `/commit` | 변경사항 분석 → 커밋 메시지 작성 → 확인 후 커밋 |
-| `/issue` | GitHub 이슈 생성 |
-| `/pr` | Pull Request 생성 |
-| `/review` | 코드 리뷰 → `docs/review/`에 리포트 |
+| `/review` | 코드 리뷰 수행 → `docs/review/`에 리포트 저장 |
+| `/pr` | PR 생성 (PR 템플릿 기준) + 이슈 체크리스트 자동 체크 |
+
+#### 보조 (언제든 호출 가능)
+
+| 커맨드 | 기능 |
+|--------|------|
 | `/decide` | 결정 기록 → `docs/decisions/` |
 | `/journal` | AI 대화 기록 → `docs/journal/` |
+| `/rules` | 규칙 정리/갱신 → `docs/rules/` |
+| `/sync` | 코드-문서 동기화 점검 리포트 |
 
-### Hooks (자동 품질 게이트)
+### Hooks (자동 품질 게이트 + 문서 동기화 + 커맨드 제안)
 
-`.claude/hooks/` — env 차단, entity 검증, 패키지 구조, 비밀 파일, push 차단, 문서 알림
+| 타이밍 | 훅 | 역할 |
+|--------|-----|------|
+| 세션 시작 | session-start.sh | 이슈 체크리스트, journal, 워크플로우 단계 주입 |
+| 사용자 입력 시 | inject-domain-context.sh | 도메인 키워드 감지 -> 관련 spec/decision 주입 |
+| Edit/Write 전 | guard-env.sh | .env 파일 수정 차단 |
+| Bash 전 | guard-secret.sh | 민감 파일 스테이징/커밋 차단 |
+| git commit 시 | .githooks/pre-commit | 민감 파일 차단 + 문서 동행 검사 |
+| Edit/Write 후 | check-entity.sh | Entity @Setter 검증 |
+| Edit/Write 후 | check-package-structure.sh | 패키지 구조 검증 |
+| Bash 후 | suggest-commands.sh | 작업 맥락에 따라 커맨드 제안 (next-step.sh 연동) |
+| 턴 종료 시 | check-docs-on-stop.sh | Java 소스 변경 시 문서 미수정 검사 |
 
 ### 문서 구조
 
 ```
 docs/
-├── rules/        ← 프로젝트 규칙 (아키텍처, 컨벤션, Git, DB)
-├── decisions/    ← 결정 기록
-├── journal/      ← AI 대화 기록
-├── plan/         ← 작업 계획서
-├── review/       ← 리뷰 리포트
-├── spec/         ← 기능 명세서
-├── domain/       ← 도메인 비즈니스 규칙
-└── api/          ← API 문서
+├── rules/        <- 프로젝트 규칙 (아키텍처, 컨벤션, Git, DB)
+├── decisions/    <- 결정 기록
+├── journal/      <- AI 대화 기록
+├── plan/         <- 작업 계획서 (레거시, 신규는 이슈 체크리스트)
+├── review/       <- 리뷰 리포트
+└── spec/         <- 기능 명세서 (도메인 규칙, API 명세 포함)
 ```
