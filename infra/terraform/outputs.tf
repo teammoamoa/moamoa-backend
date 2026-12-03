@@ -34,6 +34,11 @@ output "deploy_s3_bucket" {
 }
 
 output "github_deploy_role_arn" {
-  description = "IAM Role ARN for GitHub Actions OIDC"
+  description = "IAM Role ARN for GitHub Actions OIDC (CD)"
   value       = aws_iam_role.github_deploy.arn
+}
+
+output "github_infra_role_arn" {
+  description = "IAM Role ARN for GitHub Actions OIDC (Infra)"
+  value       = aws_iam_role.github_infra.arn
 }

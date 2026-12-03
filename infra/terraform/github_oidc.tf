@@ -27,7 +27,7 @@ resource "aws_iam_role" "github_deploy" {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           }
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:ref:refs/heads/main"
+            "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:*"
           }
         }
       }
@@ -35,6 +35,64 @@ resource "aws_iam_role" "github_deploy" {
   })
 
   tags = local.common_tags
+}
+
+# ──────────────────────────────────────
+# GitHub Actions Infra IAM Role
+# ──────────────────────────────────────
+
+resource "aws_iam_role" "github_infra" {
+  name = "${local.name_prefix}-github-infra-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Federated = data.aws_iam_openid_connect_provider.github.arn
+        }
+        Action = "sts:AssumeRoleWithWebIdentity"
+        Condition = {
+          StringEquals = {
+            "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+          }
+          StringLike = {
+            "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:*"
+          }
+        }
+      }
+    ]
+  })
+
+  tags = local.common_tags
+}
+
+resource "aws_iam_role_policy" "github_infra" {
+  name = "${local.name_prefix}-github-infra-policy"
+  role = aws_iam_role.github_infra.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "ec2:*",
+          "vpc:*",
+          "rds:*",
+          "s3:*",
+          "iam:*",
+          "cloudfront:*",
+          "ssm:*",
+          "elasticloadbalancing:*",
+          "sts:GetCallerIdentity",
+          "logs:*"
+        ]
+        Resource = "*"
+      }
+    ]
+  })
 }
 
 resource "aws_iam_role_policy" "github_deploy" {
