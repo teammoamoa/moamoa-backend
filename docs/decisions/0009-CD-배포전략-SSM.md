@@ -24,6 +24,13 @@ EC2에 Public IP가 없고 SSH 접근이 불가하므로, AWS 내부 채널을 �
 - **CodeDeploy**: Rolling/Blue-Green 배포, 자동 롤백을 지원하지만 프리티어 계정에서 사용 불가
 - **EC2에서 직접 GitHub 다운로드**: NAT Gateway 경유로 S3 대비 느리고 비용 발생
 
+## IAM Role 분리
+
+GitHub Actions OIDC 인증을 위해 역할을 두 개로 분리한다.
+
+- **github-deploy-role**: CD 워크플로우 전용. S3 PutObject/GetObject + SSM SendCommand/GetCommandInvocation 권한만 보유
+- **github-infra-role**: Infra 워크플로우 전용. Terraform plan/apply에 필요한 광범위한 인프라 관리 권한 보유
+
 ## 결과
 
 - CodeDeploy 대비 구성이 단순하다 (appspec.yml, Agent 불필요)
