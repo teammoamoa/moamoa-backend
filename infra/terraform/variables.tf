@@ -67,7 +67,7 @@ variable "availability_zone_2" {
 variable "ec2_instance_type" {
   description = "EC2 instance type"
   type        = string
-  default     = "t3.small"
+  default     = "t4g.small"
 }
 
 variable "ec2_ami_id" {
