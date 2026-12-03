@@ -38,3 +38,7 @@ SERVICE
 
 systemctl daemon-reload
 systemctl enable moamoa
+
+# Ensure SSM Agent is running
+systemctl enable amazon-ssm-agent
+systemctl restart amazon-ssm-agent

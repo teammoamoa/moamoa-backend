@@ -16,6 +16,10 @@ resource "aws_cloudfront_vpc_origin" "main" {
     }
   }
 
+  lifecycle {
+    create_before_destroy = true
+  }
+
   tags = local.common_tags
 }
 
