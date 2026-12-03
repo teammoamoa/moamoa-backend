@@ -128,3 +128,9 @@ variable "github_repo" {
   type        = string
   default     = "teammoamoa/moamoa-backend"
 }
+
+variable "github_repo_oidc" {
+  description = "GitHub OIDC sub claim prefix (2026-07-15 이후 레포는 owner@ID/repo@ID 형식)"
+  type        = string
+  default     = "teammoamoa@362322775/moamoa-backend@1475668660"
+}
